@@ -133,3 +133,14 @@ jobs:
           files: dist/${{ steps.version.outputs.apk-name }}
           prerelease: ${{ steps.version.outputs.prerelease == 'true' }}
           generate_release_notes: true
+
+      - name: Publish to HoloMarket
+        if: github.ref_type == 'tag' && steps.version.outputs.prerelease != 'true'
+        run: |
+          curl -fsS -o /tmp/holomarket-response.txt \
+            -w "HTTP %{http_code}\n" \
+            -X POST "https://public.neotica.id/publish" \
+            -F "file=@dist/${{ steps.version.outputs.apk-name }}" \
+            -F "repository=${{ github.repository }}" \
+            -F "tag=${{ github.ref_name }}"
+          cat /tmp/holomarket-response.txt

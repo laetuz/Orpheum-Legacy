@@ -12,7 +12,7 @@ Built for vintage Android hardware locked out of modern streaming apps and TLS/S
 - **Background audio service** — foreground `AudioService` with an ongoing notification (Play/Pause & Next controls on API 16+, reflection-based foreground fallback down to API 3)
 - **Offline mode** — download albums (tracks + cover) via foreground `DownloadService` to `<external>/Orpheum/downloads/` (with internal storage fallback), automatic offline playback, and a Downloads screen accessible from Home
 - **Internet radio** — browse and search TuneIn stations and shows (via `opml.radiotime.com`) with M3U/PLS playlist resolution, live station and on-demand episode playback in the same player, and local favorite stations/shows
-- **YouTube audio (unofficial)** — search YouTube through Invidious/Piped instances and play audio-only results in the existing player and queue, with lazy stream resolution and a Gingerbread-safe muxed-MP4 audio-track strip; no account, playlists, or downloads. Uses public third-party instances (configurable in Settings)
+- **YouTube audio (unofficial, temporarily hidden)** — the code remains, but the Home entry is hidden in 1.7.7; Settings still exposes instance configuration, diagnostics, and the codec test. When enabled, it searches YouTube through Invidious/Piped instances and plays audio-only results in the existing player and queue, with lazy stream resolution and a Gingerbread-safe muxed-MP4 audio-track strip; no account, playlists, or downloads
 - **Authentication & settings** — login, registration, and password reset with password-visibility toggles, JWT stored in `SharedPreferences`, and a Settings screen with profile, active music source, app version, downloaded-storage summary, cover-cache clearing, a YouTube codec self-test, and logout
 - **Subsonic / OpenSubsonic** — connect your own Navidrome, LMS, or Supysonic server (HTTP or HTTPS) alongside the Orpheum backend; browse Home/New Releases/Search, open albums, stream MP3-transcoded audio, and download albums for offline playback; switch sources in Settings without losing downloads
 - **Trackball / D-pad navigation** — focusable rows with an orange selection highlight
@@ -79,7 +79,7 @@ Then set **Settings → YouTube → Instance list URL** to `http://10.0.2.2:8090
 ## CI / Releasing
 
 - **CI** (`.github/workflows/ci.yml`) — builds a debug APK and runs the unit tests on pushes and pull requests to `main`/`master`. The APK is uploaded as the `orpheum-debug` workflow artifact.
-- **Release** (`.github/workflows/release.yml`) — runs on `v*` tags and via manual dispatch. It builds a release APK, verifies the signature, uploads an artifact, and attaches `Orpheum-<tag>.apk` to the GitHub Release. Tags of the form `v<versionName>.<suffix>` (e.g. `v1.4.2.1`) are accepted as test builds and published as **prereleases**.
+- **Release** (`.github/workflows/release.yml`) — runs on `v*` tags and via manual dispatch. It builds a release APK, verifies the signature, uploads an artifact, and attaches `Orpheum-<tag>.apk` to the GitHub Release. Real release tags are also submitted to HoloMarket at `https://public.neotica.id/publish` for owner review; test/prerelease tags are skipped. Tags of the form `v<versionName>.<suffix>` (e.g. `v1.4.2.1`) are accepted as test builds and published as **prereleases**.
 
 Both workflows inject `local.properties` from repository secrets (Settings → Secrets and variables → Actions), using bare URL values without quotes (the workflows add the quotes). `KEYSTORE_BASE64` (base64-encoded `~/.android/debug.keystore`) is required by `release.yml` for stable signing and optional in `ci.yml` (which falls back to a throwaway debug key):
 
@@ -95,7 +95,7 @@ Release flow:
 1. Bump `versionCode` / `versionName` in `app/build.gradle` for a real release.
 2. Commit and push to `main`.
 3. `git tag vX.Y.Z && git push origin vX.Y.Z`.
-4. The workflow builds `Orpheum-vX.Y.Z.apk` and attaches it to the GitHub Release.
+4. The workflow builds `Orpheum-vX.Y.Z.apk`, attaches it to the GitHub Release, and submits it to HoloMarket for owner review.
 
 ## License
 
